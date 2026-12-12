@@ -83,12 +83,15 @@ jobs:
       # 按 uibc-core README 前置安装：13 个测试模块在顶层 import pytest，不装
       # pytest 会直接 ImportError；verify extras 提供 asn1crypto/cryptography/
       # securesystemslib，缺 asn1crypto 时 S16 RFC3161 时间戳只能 INCONCLUSIVE。
+      # 只装 verify（对齐上游主 test job）：interop 拉 coincurve，在裸 3.14
+      # runner 上无对应 wheel、sdist 构建失败；缺 interop/conformance 的用例
+      # 按 README 语义跳过，而非判失败。
       - name: 安装套件与校验 extras（README 前置命令）
         working-directory: src
         timeout-minutes: 10
         run: |
           set -euo pipefail
-          python3 -m pip install pytest ".[verify,interop,conformance]"
+          python3 -m pip install pytest ".[verify]"
 
       - name: 一致性自检（README「Run it in 3 minutes」原命令）
         working-directory: src
@@ -109,7 +112,7 @@ jobs:
         run: |
           echo "### quickstart / UIBC/uibc-core" >> "$GITHUB_STEP_SUMMARY"
           echo "result: ${{ job.status }}" >> "$GITHUB_STEP_SUMMARY"
-          echo "cmd: pip install pytest \".[verify,interop,conformance]\" && python3 -m unittest discover -s tests -p \"test_*.py\" && python3 independent_verifier/cross_check.py" >> "$GITHUB_STEP_SUMMARY"
+          echo "cmd: pip install pytest \".[verify]\" && python3 -m unittest discover -s tests -p \"test_*.py\" && python3 independent_verifier/cross_check.py" >> "$GITHUB_STEP_SUMMARY"
 
   # ---------- 三、汇总为 S5.1 证据 ----------
   report:
